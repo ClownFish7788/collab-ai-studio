@@ -13,6 +13,9 @@
   --success-color: #28a745;
   --warning-color: #ffc107;
   --error-color: #dc3545;
+  --text-secondary: #8a8a8a;
+  --accent-color: #2f6feb;
+  --selection-bg: rgba(47, 111, 235, 0.18);
 }
 
 /* 2. 深色模式变量 (当 html 标签带有 data-theme='dark' 时生效) */
@@ -30,6 +33,9 @@
   --success-color: #28a745;
   --warning-color: #ffc107;
   --error-color: #dc3545;
+  --text-secondary: #8f8f8f;
+  --accent-color: #5b8def;
+  --selection-bg: rgba(91, 141, 239, 0.28);
 }
 
 /* 3. 全局基础样式，使用 CSS 变量，并加上丝滑的过渡动画 */

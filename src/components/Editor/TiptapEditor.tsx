@@ -138,21 +138,22 @@ const TiptapEditor = ({doc, provider}: {
     }
     return (
         <div className={styles.editorWrapper}>
-            <input
-                type="text"
-                value={localTitle}
-                onChange={e => {
-                    setLocalTitle(e.target.value)
-                    handleChangeTitle(e.target.value)
-                }} 
-                className={classNames(styles.title)} 
-                placeholder="Title"
-                ref={inpRef}
-            />
-            {/* 2. 编辑器渲染区域 */}
-            <div className={styles.content}>
-                <EditorContent editor={editor} />
-                <FontBar editor={editor} />
+            <div className={styles.column}>
+                <input
+                    type="text"
+                    value={localTitle}
+                    onChange={e => {
+                        setLocalTitle(e.target.value)
+                        handleChangeTitle(e.target.value)
+                    }}
+                    className={classNames(styles.title)}
+                    placeholder="Title"
+                    ref={inpRef}
+                />
+                <div className={styles.body}>
+                    <EditorContent editor={editor} />
+                    <FontBar editor={editor} />
+                </div>
             </div>
         </div>
     )

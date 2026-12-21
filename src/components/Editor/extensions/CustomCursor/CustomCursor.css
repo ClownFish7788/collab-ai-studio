@@ -31,7 +31,7 @@
   position: absolute;
   top: -1.05em;
   left: -1px;
-  font-size: 13px;
+  font-size: 11px;
   background-color: black;
   font-family: inherit;
   font-style: normal;
@@ -39,9 +39,8 @@
   line-height: normal;
   user-select: none;
   color: white;
-  padding: 2px 6px;
+  padding: 1px 5px;
   border-radius: 4px;
-  border-bottom-left-radius: 0;
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
