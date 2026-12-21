@@ -21,6 +21,11 @@ export function createEditorExtensions(o: EditorExtensionOptions): AnyExtension[
   return [
     StarterKit.configure({
       undoRedo: false,
+      link: {
+        openOnClick: false,
+        autolink: true,
+        defaultProtocol: 'https',
+      },
     }),
     Collaboration.configure({
       document: o.doc,

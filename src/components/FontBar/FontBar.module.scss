@@ -1,36 +1,210 @@
-$bg-color: rgb(221, 221, 221);
+@keyframes bubbleEnter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
 
-.container {
+.toolbar {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 4px;
+  gap: 2px;
+  max-width: calc(100vw - 16px);
+  background-color: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  box-shadow: 0 4px 16px var(--shadow-color);
+  z-index: 50;
+  transition: none;
+  animation: bubbleEnter 120ms ease-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+
+  button.iconBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    margin: 0;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-color);
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 120ms ease;
+
+    &:hover {
+      background-color: var(--hover-bg);
+      color: var(--text-color);
+    }
+
+    &:focus {
+      outline: none;
+      box-shadow: none;
+    }
+
+    &.active {
+      background-color: var(--hover-bg);
+      color: var(--accent-color);
+    }
+  }
+
+  button.typeTrigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 28px;
+    padding: 0 8px;
+    margin: 0;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-color);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 120ms ease;
+
+    &:hover,
+    &.active {
+      background-color: var(--hover-bg);
+      color: var(--text-color);
+    }
+
+    &:focus {
+      outline: none;
+      box-shadow: none;
+    }
+  }
+
+  .typeTriggerLabel {
+    font-size: 13px;
+  }
+
+  .divider {
+    width: 1px;
+    height: 18px;
+    margin: 0 2px;
+    background-color: var(--border-color);
+    flex-shrink: 0;
+  }
+
+  .typeMenuWrapper {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .typeDropdown {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    min-width: 168px;
+    padding: 4px;
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    box-shadow: 0 4px 16px var(--shadow-color);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    z-index: 60;
+    transition: none;
+    animation: bubbleEnter 120ms ease-out;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+
+  button.typeOption {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    height: 3rem;
-    width: fit-content;
-    gap: 1.5rem;
-    padding: 1.6rem 1rem;
-    border: 1px solid #c2c2c2;
-    border-radius: 0.3rem;
-    position: absolute;
-    left: 50%;
-    top:80%;
-    transform: translate(-50%);
-    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
-    .item {
-        border: 1px solid rgb(182, 182, 182);
-        border-radius: 0.3rem;
-        padding: 0.4rem;
-        cursor: pointer;
-        user-select: none;
-        transition: all 0.2s;
-        color: var(--text-color);
-        background-color: var(--bg-color);
-        &.active {
-            background-color: #a6d9fd;
-            /* 向上移动并改变阴影实现上提感 */
-            transform: translateY(-2px);
-            
-            /* 点击时底部阴影变大变深，产生上提感 */
-            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
-        }
+    width: 100%;
+    height: 32px;
+    padding: 0 8px;
+    margin: 0;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-color);
+    font-size: 13px;
+    font-weight: 400;
+    cursor: pointer;
+    transition: none;
+
+    &:hover {
+      background-color: var(--hover-bg);
+      color: var(--text-color);
     }
+
+    &:focus {
+      outline: none;
+      box-shadow: none;
+    }
+
+    &.typeOptionActive {
+      color: var(--accent-color);
+      font-weight: 500;
+    }
+  }
+
+  .typeOptionMain {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+  }
+
+  .linkEditor {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+  }
+
+  input.linkInput {
+    width: min(200px, calc(100vw - 128px));
+    height: 26px;
+    padding: 0 8px;
+    margin: 0 2px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    font-size: 13px;
+    line-height: 1;
+    transition: border-color 120ms ease;
+
+    &::placeholder {
+      color: var(--text-secondary);
+    }
+
+    &:focus {
+      outline: none;
+      border-color: var(--accent-color);
+      box-shadow: none;
+    }
+
+    &.linkInputError {
+      border-color: var(--error-color);
+
+      &:focus {
+        border-color: var(--error-color);
+      }
+    }
+  }
 }
