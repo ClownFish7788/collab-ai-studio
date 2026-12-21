@@ -1,7 +1,6 @@
 'use client'
 
 import { EditorContent, useEditor } from "@tiptap/react"
-import StarterKit from "@tiptap/starter-kit"
 import styles from './Editor.module.scss'
 import FontBar from "../FontBar/FontBar"
 import classNames from "classnames"
@@ -9,12 +8,8 @@ import { useEffect, useRef, useCallback, useState } from "react"
 import useDebounce from "@/hooks/useDebounce"
 import useEditorStore from "@/app/store/useEditorStore"
 import * as Y from "yjs"
-import Collaboration from "@tiptap/extension-collaboration"
-import { TextStyle } from '@tiptap/extension-text-style'
-import FontFamily from '@tiptap/extension-font-family'
-import { CustomCursor } from "@/components/Editor/extensions/CustomCursor/CustomCursor"
 import { LiveblocksYjsProvider } from "@liveblocks/yjs"
-import '@/components/Editor/extensions/CustomCursor/CustomCursor.css'
+import { createEditorExtensions } from "./extensions/createEditorExtensions"
 import useNetworkStore from "@/app/store/useNetworkStore"
 import { getTitle, updateTitle as updateTitle_db } from "@/utils/storage/db"
 import { useUserStore } from "@/app/store/useUserStore"
@@ -36,26 +31,17 @@ const TiptapEditor = ({doc, provider}: {
     const [localTitle, setLocalTitle] = useState('')
     const editor = useEditor({
         editable: role !== 'viewer',
-        extensions: [
-            StarterKit.configure({
-                undoRedo: false,
-            }), // 包含段落、加粗、斜体、标题、列表等基础功能
-            Collaboration.configure({
-                document: doc,
-                field: 'tiptap-content'
-            }),
-            TextStyle,
-            FontFamily,
-            ...(isLogin && isMounted && provider ? [
-                CustomCursor.configure({
-                    awareness: provider.awareness,
-                    user: {
-                        name: username,
-                        color: randomHexColor()
-                    }
-                })
-            ]: [])
-        ],
+        extensions: createEditorExtensions({
+            doc,
+            cursor: isLogin && isMounted && provider ? {
+                awareness: provider.awareness,
+                user: {
+                    name: username,
+                    color: randomHexColor()
+                }
+            } : null,
+            onExitTop: () => {},
+        }),
         editorProps: {
             attributes: {
                 spellcheck: "false",
