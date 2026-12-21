@@ -7,6 +7,7 @@ import type { LiveblocksYjsProvider } from '@liveblocks/yjs'
 import type * as Y from 'yjs'
 import { CustomCursor } from '@/components/Editor/extensions/CustomCursor/CustomCursor'
 import '@/components/Editor/extensions/CustomCursor/CustomCursor.css'
+import { TitleBridge } from './TitleBridge'
 
 type Awareness = LiveblocksYjsProvider['awareness']
 
@@ -27,6 +28,9 @@ export function createEditorExtensions(o: EditorExtensionOptions): AnyExtension[
     }),
     TextStyle,
     FontFamily,
+    TitleBridge.configure({
+      onExitTop: o.onExitTop,
+    }),
     ...(o.cursor ? [CustomCursor.configure(o.cursor)] : []),
   ]
 }

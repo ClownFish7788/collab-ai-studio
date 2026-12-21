@@ -1,0 +1,29 @@
+textarea.title {
+  display: block;
+  width: 100%;
+  font-family: inherit;
+  font-size: 40px;
+  line-height: 1.25;
+  font-weight: 700;
+  color: var(--text-color);
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  margin: 0;
+  outline: none;
+  box-shadow: none;
+  resize: none;
+  overflow: hidden;
+  transition: none;
+
+  &::placeholder {
+    color: var(--text-secondary);
+  }
+
+  &:focus {
+    outline: none;
+    border: none;
+    box-shadow: none;
+  }
+}

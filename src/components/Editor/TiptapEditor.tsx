@@ -3,7 +3,7 @@
 import { EditorContent, useEditor } from "@tiptap/react"
 import styles from './Editor.module.scss'
 import FontBar from "../FontBar/FontBar"
-import classNames from "classnames"
+import DocTitle, { type DocTitleHandle } from "./DocTitle/DocTitle"
 import { useEffect, useRef, useCallback, useState } from "react"
 import useDebounce from "@/hooks/useDebounce"
 import useEditorStore from "@/app/store/useEditorStore"
@@ -24,11 +24,19 @@ const TiptapEditor = ({doc, provider}: {
     const title = useEditorStore(state => state.title)
     const role = useEditorStore(state => state.role) //用户身份
     const isOpenNetwork = useNetworkStore(state => state.isOpenNetwork)
-    const inpRef = useRef<HTMLInputElement | null>(null)
+    const titleRef = useRef<DocTitleHandle | null>(null)
     const isLogin = useUserStore(state => state.isLogin) // 是否登录
     const username = useUserStore(state => state.name)
     const [isMounted, setIsMounted] = useState(false)
     const [localTitle, setLocalTitle] = useState('')
+    const [exitTarget] = useState(() => new EventTarget())
+    useEffect(() => {
+        const handleExitTop = () => {
+            titleRef.current?.focusEnd()
+        }
+        exitTarget.addEventListener('exit-top', handleExitTop)
+        return () => exitTarget.removeEventListener('exit-top', handleExitTop)
+    }, [exitTarget])
     const editor = useEditor({
         editable: role !== 'viewer',
         extensions: createEditorExtensions({
@@ -40,10 +48,13 @@ const TiptapEditor = ({doc, provider}: {
                     color: randomHexColor()
                 }
             } : null,
-            onExitTop: () => {},
+            onExitTop: () => {
+                exitTarget.dispatchEvent(new Event('exit-top'))
+            },
         }),
         editorProps: {
             attributes: {
+                'data-testid': 'doc-body',
                 spellcheck: "false",
                 autocapitalize: "off",
                 autocomplete: "off",
@@ -125,16 +136,18 @@ const TiptapEditor = ({doc, provider}: {
     return (
         <div className={styles.editorWrapper}>
             <div className={styles.column}>
-                <input
-                    type="text"
-                    value={localTitle}
-                    onChange={e => {
-                        setLocalTitle(e.target.value)
-                        handleChangeTitle(e.target.value)
+                <DocTitle
+                    ref={titleRef}
+                    value={localTitle ?? ''}
+                    onChange={(nextTitle) => {
+                        setLocalTitle(nextTitle)
+                        handleChangeTitle(nextTitle)
                     }}
-                    className={classNames(styles.title)}
-                    placeholder="Title"
-                    ref={inpRef}
+                    onFocusBody={() => {
+                        if (editor.isEditable) {
+                            editor.commands.focus('start')
+                        }
+                    }}
                 />
                 <div className={styles.body}>
                     <EditorContent editor={editor} />
