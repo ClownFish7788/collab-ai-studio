@@ -1,0 +1,9 @@
+export function nextIndex(current: number, delta: 1 | -1, length: number): number {
+  if (length <= 0) {
+    return -1
+  }
+  if (current < 0 || current >= length) {
+    return delta === 1 ? 0 : length - 1
+  }
+  return (current + delta + length) % length
+}
