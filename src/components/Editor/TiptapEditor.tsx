@@ -38,8 +38,8 @@ const TiptapEditor = ({doc, provider}: {
         editable: role !== 'viewer',
         extensions: [
             StarterKit.configure({
-                history: false
-            } as any), // 包含段落、加粗、斜体、标题、列表等基础功能
+                undoRedo: false,
+            }), // 包含段落、加粗、斜体、标题、列表等基础功能
             Collaboration.configure({
                 document: doc,
                 field: 'tiptap-content'
