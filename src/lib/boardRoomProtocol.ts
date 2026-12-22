@@ -5,7 +5,13 @@ import { assertBoard, BOARD_FORMAT, initializeBoard } from '@/utils/collaboratio
 
 type RoomClient = Pick<Liveblocks, 'createRoom' | 'getRoom' | 'deleteRoom' | 'sendYjsBinaryUpdate' | 'getYjsDocumentAsBinaryUpdate' | 'updateRoom'>
 
-export async function createBoardRoom<T>(client: RoomClient, roomId: string, ownerId: string, publish: () => Promise<T>): Promise<T> {
+export async function createBoardRoom<T>(
+    client: RoomClient,
+    roomId: string,
+    ownerId: string,
+    publish: () => Promise<T>,
+    options?: { initialYjsUpdate?: Uint8Array }
+): Promise<T> {
     let created = false, publishing = false
     try {
         await client.createRoom(roomId, { defaultAccesses: [],
@@ -20,6 +26,9 @@ export async function createBoardRoom<T>(client: RoomClient, roomId: string, own
     const doc = new Y.Doc(), readBack = new Y.Doc(), schema = createTLSchema()
     try {
         if (created) {
+            if (options?.initialYjsUpdate && options.initialYjsUpdate.byteLength > 0) {
+                Y.applyUpdate(doc, options.initialYjsUpdate)
+            }
             initializeBoard(doc, schema, { allowLegacy: false })
             await client.sendYjsBinaryUpdate(roomId, Y.encodeStateAsUpdate(doc))
         }
