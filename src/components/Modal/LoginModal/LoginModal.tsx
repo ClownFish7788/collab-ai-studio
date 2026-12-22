@@ -84,11 +84,6 @@ const LoginModal = ({ isOpen, closeFn, errorCode }: LoginModalProps) => {
               登录后可开启多人实时协同、权限管理与多设备云端同步；授权完成后将自动回到当前页面。
             </p>
           )}
-
-          <div className={styles.returnPath}>
-            <span>登录后回到</span>
-            <code title={targetCallbackUrl}>{targetCallbackUrl}</code>
-          </div>
         </div>
 
         <div className={styles.footer}>
