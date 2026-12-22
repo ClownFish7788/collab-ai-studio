@@ -8,6 +8,7 @@ import Expansion from "@/components/Expansion/Expansion"
 import { useTheme } from "@/hooks/useTheme"
 import { Provider } from "@/components/provider/Provider"
 import { AuthSync } from "@/components/AuthSync/AuthSync"
+import { AuthErrorNotice } from "@/components/AuthErrorNotice/AuthErrorNotice"
 import { SpeedInsights } from "@vercel/speed-insights/next"
 import { useInitData } from "@/hooks/useInitData"
 import { Analytics } from "@vercel/analytics/next"
@@ -63,6 +64,7 @@ const WorkspaceLayout = ({children, header}: {
         <>
             <Provider>
                 <AuthSync />
+                <AuthErrorNotice />
                 <SpeedInsights />
                 <Analytics />
                 <div className={classNames(styles.container, !leftBarOpen && styles.close)}>

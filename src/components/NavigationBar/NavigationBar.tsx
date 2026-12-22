@@ -1,14 +1,17 @@
 'use client'
 
+import { useState } from "react"
 import Link from "next/link"
 import styles from './NavigationBar.module.scss'
 import classNames from "classnames"
-import { Search, FileText, Settings, House, Layers } from 'lucide-react'
+import { Search, FileText, Settings, House, Layers, LogIn } from 'lucide-react'
 import Expansion from "../Expansion/Expansion"
 import useStyleStore from "@/app/store/useStyleStore"
+import { useUserStore } from "@/app/store/useUserStore"
 import SearchModal from "../Modal/SearchModal/SearchModal"
 import NavigationItem from "../NavigationItem/NavigationItem"
 import SettingModal from "../Modal/SettingModal/SettingModal"
+import LoginModal from "../Modal/LoginModal/LoginModal"
 
 export interface Navigation {
     title: string
@@ -29,11 +32,26 @@ const NavigationBar = () => {
     const toggleLeftBarOpen = useStyleStore(state => state.toggleLeftBarOpen)
     const toggleModalOpen = useStyleStore(state => state.toggleModalOpen)
     const { settingModalOpen, searchModalOpen } = useStyleStore(state => state)
+    const isLogin = useUserStore(state => state.isLogin)
+    const name = useUserStore(state => state.name)
+    const [loginModalOpen, setLoginModalOpen] = useState(false)
+
     const closeMobileNavigation = () => {
         if (window.matchMedia('(max-width: 760px)').matches) {
             useStyleStore.setState({ leftBarOpen: false })
         }
     }
+
+    const handleAccountClick = () => {
+        if (isLogin) {
+            toggleModalOpen('SETTINGS')
+        } else {
+            setLoginModalOpen(true)
+        }
+        closeMobileNavigation()
+    }
+
+    const avatarText = (name.trim() || '用户').slice(0, 2)
 
     return (
         <div className={classNames(styles.container)}>
@@ -58,9 +76,43 @@ const NavigationBar = () => {
                     />)
                 }
             </nav>
-            <div className={styles.footer}><span>文字与画布，让想法一起生长。</span></div>
+            <div className={styles.footer}>
+                <button
+                    type="button"
+                    className={styles.accountCard}
+                    onClick={handleAccountClick}
+                    aria-label={isLogin ? `已登录账号 ${name || '已登录用户'}，打开设置` : '未登录账号，点击登录云端'}
+                >
+                    <span
+                        className={classNames(
+                            styles.avatarBadge,
+                            !isLogin && styles.avatarBadgeGuest,
+                        )}
+                        aria-hidden
+                    >
+                        {isLogin ? avatarText : <LogIn size={15} />}
+                    </span>
+                    <span className={styles.accountMeta}>
+                        <span className={styles.accountName}>
+                            {isLogin ? (name || '已登录用户') : '未登录账号'}
+                        </span>
+                        <span className={styles.accountStatus}>
+                            <span
+                                className={classNames(
+                                    styles.statusDot,
+                                    isLogin && styles.statusDotOnline,
+                                )}
+                                aria-hidden
+                            />
+                            <span>{isLogin ? '云端已连接' : '点击登录云端'}</span>
+                        </span>
+                    </span>
+                </button>
+                <span className={styles.footerTagline}>文字与画布，让想法一起生长。</span>
+            </div>
             <SearchModal open={searchModalOpen} closeFn={() => toggleModalOpen(null)} />
             <SettingModal open={settingModalOpen} closeFn={() => toggleModalOpen(null)} />
+            <LoginModal isOpen={loginModalOpen} closeFn={() => setLoginModalOpen(false)} />
         </div>
     )
 }

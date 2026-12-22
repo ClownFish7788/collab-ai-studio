@@ -1,92 +1,173 @@
 .container {
-    background: var(--card-bg);
-    border-radius: 16px;
-    box-shadow: 0 20px 40px var(--shadow-color);
-    padding: 32px;
-    width: 400px;
-    max-width: 90vw;
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-    animation: modalFadeIn 0.3s ease-out;
+  width: min(420px, calc(100vw - 32px));
+  padding: 28px;
+  background: var(--card-bg);
+  color: var(--text-color);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  box-shadow: 0 20px 60px var(--shadow-color);
+  font-family: var(--font-geist-sans), 'Microsoft YaHei', sans-serif;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 
-    @media (max-width: 768px) {
-        padding: 24px;
-        width: 90vw;
-    }
+  button:focus-visible {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 3px;
+  }
 }
 
-.header {
-    text-align: center;
-
-    .title {
-        font-size: 24px;
-        font-weight: 600;
-        color: var(--text-color);
-        margin: 0 0 8px 0;
-    }
-
-    .subtitle {
-        font-size: 14px;
-        color: var(--text-color);
-        margin: 0;
-        opacity: 0.8;
-    }
+.headerRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
 }
 
-.content {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 20px;
-
-    .icon {
-        font-size: 48px;
-        margin-bottom: 8px;
-    }
-
-    .description {
-        font-size: 14px;
-        color: var(--text-color);
-        text-align: center;
-        margin: 0;
-        line-height: 1.5;
-    }
-
-    .authButton {
-        width: 100%;
-
-        button {
-            width: 100%;
-            padding: 12px 24px;
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            background-color: var(--primary-color);
-            color: var(--bg-color);
-            font-size: 14px;
-            font-weight: 500;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-
-            &:hover {
-                background-color: var(--hover-bg);
-                color: var(--text-color);
-            }
-        }
-    }
+.iconBadge {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-color);
+  color: var(--text-color);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
 }
 
-@keyframes modalFadeIn {
-    from {
-        opacity: 0;
-        transform: scale(0.95);
-    }
-    to {
-        opacity: 1;
-        transform: scale(1);
-    }
+.iconBadgeError {
+  color: var(--error-color);
+  border-color: color-mix(in srgb, var(--error-color) 35%, var(--border-color));
+  background: color-mix(in srgb, var(--error-color) 8%, var(--bg-color));
+}
+
+.titleGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+
+.eyebrow {
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: color-mix(in srgb, var(--text-color) 65%, var(--card-bg));
+}
+
+.title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text-color);
+}
+
+button.closeButton {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: color-mix(in srgb, var(--text-color) 65%, var(--card-bg));
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: var(--hover-bg);
+    border-color: var(--border-color);
+    color: var(--text-color);
+  }
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.subtitle {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.7;
+  color: color-mix(in srgb, var(--text-color) 75%, var(--card-bg));
+}
+
+.errorBox {
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--error-color) 35%, var(--border-color));
+  background: color-mix(in srgb, var(--error-color) 9%, var(--card-bg));
+  color: var(--text-color);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.returnPath {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+  background: var(--sidebar-bg);
+  font-size: 12px;
+  color: color-mix(in srgb, var(--text-color) 65%, var(--sidebar-bg));
+
+  span {
+    flex-shrink: 0;
+  }
+
+  code {
+    font-family: var(--font-geist-mono), monospace;
+    font-size: 12px;
+    color: var(--text-color);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.footer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.primaryAction {
+  width: 100%;
+}
+
+button.secondaryButton {
+  width: 100%;
+  padding: 10px 16px;
+  background: var(--card-bg);
+  color: var(--text-color);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  font-family: var(--font-geist-sans), 'Microsoft YaHei', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: var(--hover-bg);
+    color: var(--text-color);
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: wait;
+  }
+}
+
+@media (max-width: 480px) {
+  .container {
+    padding: 22px 18px;
+  }
 }

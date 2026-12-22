@@ -11,6 +11,7 @@ interface UserStore extends UserInfo{
     setIsLogin: (loginState: boolean) => void
     setName: (name: string) => void
     setUserInformation: (userInfo: UserInfo) => void
+    resetUser: () => void
 }
 
 export const useUserStore = create<UserStore>((set) => ({
@@ -21,5 +22,6 @@ export const useUserStore = create<UserStore>((set) => ({
     id: "",
     setIsLogin: (loginSatae) => set({isLogin: loginSatae}),
     setName: (name) => set({name}),
-    setUserInformation: (userInfo) => set({...userInfo})
+    setUserInformation: (userInfo) => set({...userInfo}),
+    resetUser: () => set({ isLogin: false, name: "", email: "", image: "", id: "" })
 }))
