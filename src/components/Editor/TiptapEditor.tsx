@@ -146,6 +146,9 @@ const TiptapEditor = ({doc, provider}: {
                     onFocusBody={() => {
                         if (editor.isEditable) {
                             editor.commands.focus('start')
+                            if (!editor.isDestroyed) {
+                                editor.view.focus()
+                            }
                         }
                     }}
                 />

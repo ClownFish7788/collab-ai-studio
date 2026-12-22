@@ -49,7 +49,17 @@ export const SlashCommand = Extension.create({
           let component: ReactRenderer<SlashMenuHandle, SlashMenuProps> | null =
             null
           let latestClientRect: (() => DOMRect | null) | null | undefined = null
+          let latestCommand: ((item: BlockCatalogItem) => void) | null = null
+          let executed = false
           let cleanupListeners: (() => void) | null = null
+
+          const executeOnce = (item: BlockCatalogItem) => {
+            if (executed) {
+              return
+            }
+            executed = true
+            latestCommand?.(item)
+          }
 
           const updatePosition = () => {
             if (!component || component.destroyed || !latestClientRect) {
@@ -88,6 +98,7 @@ export const SlashCommand = Extension.create({
             cleanupListeners?.()
             cleanupListeners = null
             latestClientRect = null
+            latestCommand = null
             if (component) {
               component.element.remove()
               component.destroy()
@@ -100,7 +111,9 @@ export const SlashCommand = Extension.create({
               props: SuggestionProps<BlockCatalogItem, BlockCatalogItem>,
             ) => {
               teardown()
+              executed = false
               latestClientRect = props.clientRect
+              latestCommand = props.command
 
               const closeMenu = () => {
                 exitSuggestion(props.editor.view, slashCommandPluginKey)
@@ -111,7 +124,7 @@ export const SlashCommand = Extension.create({
                 {
                   props: {
                     items: props.items,
-                    command: props.command,
+                    command: executeOnce,
                     onClose: closeMenu,
                   },
                   editor: props.editor,
@@ -157,9 +170,10 @@ export const SlashCommand = Extension.create({
               props: SuggestionProps<BlockCatalogItem, BlockCatalogItem>,
             ) => {
               latestClientRect = props.clientRect
+              latestCommand = props.command
               component?.updateProps({
                 items: props.items,
-                command: props.command,
+                command: executeOnce,
                 onClose: () => {
                   exitSuggestion(props.editor.view, slashCommandPluginKey)
                 },

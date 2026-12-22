@@ -4,6 +4,7 @@ import {
   forwardRef,
   useEffect,
   useImperativeHandle,
+  useLayoutEffect,
   useRef,
   useState,
 } from 'react'
@@ -32,11 +33,18 @@ const SlashMenu = forwardRef<SlashMenuHandle, SlashMenuProps>(function SlashMenu
     index: number
   }>({ items, index: 0 })
   const listRef = useRef<HTMLDivElement | null>(null)
+  const lastMousePosRef = useRef<{ x: number; y: number } | null>(null)
+  const pendingEnterRef = useRef(false)
 
   const selectedIndex =
     selection.items === items && items.length > 0
       ? Math.min(selection.index, items.length - 1)
       : 0
+
+  const liveRef = useRef({ items, selectedIndex, command, onClose })
+  useLayoutEffect(() => {
+    liveRef.current = { items, selectedIndex, command, onClose }
+  }, [items, selectedIndex, command, onClose])
 
   useEffect(() => {
     if (items.length === 0) return
@@ -53,44 +61,77 @@ const SlashMenu = forwardRef<SlashMenuHandle, SlashMenuProps>(function SlashMenu
         if (event.isComposing || event.keyCode === 229) {
           return false
         }
+        const current = liveRef.current
         if (event.key === 'ArrowDown') {
           event.preventDefault()
-          if (items.length > 0) {
+          if (current.items.length > 0) {
+            const next = nextIndex(
+              current.selectedIndex,
+              1,
+              current.items.length,
+            )
+            current.selectedIndex = next
             setSelection({
-              items,
-              index: nextIndex(selectedIndex, 1, items.length),
+              items: current.items,
+              index: next,
             })
           }
           return true
         }
         if (event.key === 'ArrowUp') {
           event.preventDefault()
-          if (items.length > 0) {
+          if (current.items.length > 0) {
+            const next = nextIndex(
+              current.selectedIndex,
+              -1,
+              current.items.length,
+            )
+            current.selectedIndex = next
             setSelection({
-              items,
-              index: nextIndex(selectedIndex, -1, items.length),
+              items: current.items,
+              index: next,
             })
           }
           return true
         }
         if (event.key === 'Enter') {
-          const target = items[selectedIndex]
+          const target = current.items[current.selectedIndex]
           if (!target) {
             return false
           }
           event.preventDefault()
-          command(target)
+          if (pendingEnterRef.current) {
+            return true
+          }
+          pendingEnterRef.current = true
+          let done = false
+          const run = () => {
+            if (done) return
+            done = true
+            pendingEnterRef.current = false
+            window.removeEventListener('keyup', handleKeyUp, true)
+            window.clearTimeout(timer)
+            liveRef.current.command(target)
+          }
+          const handleKeyUp = (ev: globalThis.KeyboardEvent) => {
+            if (ev.key === 'Enter') {
+              ev.preventDefault()
+              run()
+            }
+          }
+          const timer = window.setTimeout(run, 50)
+          window.addEventListener('keyup', handleKeyUp, true)
           return true
         }
         if (event.key === 'Escape') {
           event.preventDefault()
-          onClose?.()
+          current.onClose?.()
           return true
         }
         return false
       },
     }),
-    [items, selectedIndex, command, onClose],
+    [],
   )
 
   return (
@@ -116,7 +157,12 @@ const SlashMenu = forwardRef<SlashMenuHandle, SlashMenuProps>(function SlashMenu
                 data-index={index}
                 data-testid={`slash-item-${item.id}`}
                 className={classNames(styles.item, active && styles.active)}
-                onMouseEnter={() => {
+                onMouseMove={(e) => {
+                  const prev = lastMousePosRef.current
+                  lastMousePosRef.current = { x: e.clientX, y: e.clientY }
+                  if (!prev || (prev.x === e.clientX && prev.y === e.clientY)) {
+                    return
+                  }
                   if (selectedIndex !== index) {
                     setSelection({ items, index })
                   }

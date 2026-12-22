@@ -47,7 +47,15 @@ export default function LinkEditor({
     }
     if (e.key === 'Enter') {
       e.preventDefault()
-      trySubmit()
+      e.stopPropagation()
+      const normalized = normalizeHref(value)
+      if (normalized === null) {
+        setHasError(true)
+        return
+      }
+      window.setTimeout(() => {
+        onSubmit(normalized)
+      }, 0)
       return
     }
     if (e.key === 'Escape') {

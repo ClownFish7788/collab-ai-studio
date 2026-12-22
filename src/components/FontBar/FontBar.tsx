@@ -159,6 +159,11 @@ const FontBar = ({ editor }: { editor: Editor | null }) => {
                 .setLink({ href })
                 .run()
               setIsLinkEditing(false)
+              window.setTimeout(() => {
+                if (!editor.isDestroyed) {
+                  editor.view.focus()
+                }
+              }, 0)
             }}
             onRemove={() => {
               editor.chain().focus().extendMarkRange('link').unsetLink().run()

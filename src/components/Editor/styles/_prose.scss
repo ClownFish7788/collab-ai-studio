@@ -155,6 +155,10 @@
         > div {
           flex: 1 1 auto;
           min-width: 0;
+
+          > p:first-child {
+            margin-top: 0;
+          }
         }
 
         &[data-checked='true'] > div > p {

@@ -90,7 +90,26 @@ const DocTitle = forwardRef<DocTitleHandle, DocTitleProps>(function DocTitle(
 
     if (action === 'focusBody') {
       e.preventDefault()
-      onFocusBody()
+      if (e.key === 'Enter') {
+        let done = false
+        const run = () => {
+          if (done) return
+          done = true
+          window.removeEventListener('keyup', handleKeyUp, true)
+          window.clearTimeout(timer)
+          onFocusBody()
+        }
+        const handleKeyUp = (ev: globalThis.KeyboardEvent) => {
+          if (ev.key === 'Enter') {
+            ev.preventDefault()
+            run()
+          }
+        }
+        const timer = window.setTimeout(run, 50)
+        window.addEventListener('keyup', handleKeyUp, true)
+      } else {
+        onFocusBody()
+      }
     }
   }
 
