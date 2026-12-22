@@ -7,8 +7,9 @@ import OnlineDrawEditor from "./OnlineDrawEdit"
 import { getTldrawLicense } from "@/actions/getTldrawLicense"
 import { useParams } from 'next/navigation'
 
-const DrawEditor = () => {
+const DrawEditor = ({ localOnly = false }: { localOnly?: boolean }) => {
     const isLogin = useUserStore(state => state.isLogin)
+    const useCloud = isLogin && !localOnly
     const { workId } = useParams<{ workId: string }>()
     const [licenseKey, setLicenseKey] = useState<string | null>(null)
     useEffect(() => {
@@ -19,8 +20,8 @@ const DrawEditor = () => {
     // 避免服务器与客户端渲染不一致（水合报错）
     if (!licenseKey) return null
 
-    // 🌟 登录了走云端，没登录走本地
-    if (isLogin) {
+    // 🌟 登录且未降级纯本地时走云端，否则走本地
+    if (useCloud) {
         return <OnlineDrawEditor key={workId} licenseKey={licenseKey} />
     }
     

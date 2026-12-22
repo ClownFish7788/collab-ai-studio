@@ -26,6 +26,7 @@ const TiptapEditor = ({doc, provider}: {
     const isOpenNetwork = useNetworkStore(state => state.isOpenNetwork)
     const titleRef = useRef<DocTitleHandle | null>(null)
     const isLogin = useUserStore(state => state.isLogin) // 是否登录
+    const isCloudConnected = isLogin && provider !== null
     const username = useUserStore(state => state.name)
     const [isMounted, setIsMounted] = useState(false)
     const [localTitle, setLocalTitle] = useState('')
@@ -41,7 +42,7 @@ const TiptapEditor = ({doc, provider}: {
         editable: role !== 'viewer',
         extensions: createEditorExtensions({
             doc,
-            cursor: isLogin && isMounted && provider ? {
+            cursor: isCloudConnected && isMounted ? {
                 awareness: provider.awareness,
                 user: {
                     name: username,
@@ -65,16 +66,19 @@ const TiptapEditor = ({doc, provider}: {
     })
     // 初始化数据
     const initTitle = useCallback(async (id: string) => {
-        let title
-        title = await getTitle(id)
-        if(isLogin) {
+        let title = await getTitle(id)
+        if (isCloudConnected) {
             const response = await fetch(`/api/title?id=${id}`)
-            const data = await response.json()
-            title = data?.title
+            if (response.ok) {
+                const data = await response.json()
+                if (typeof data?.title === 'string' && data.title.trim()) {
+                    title = data.title
+                }
+            }
         }
         updateTitle(title)
         updateTitle_db(id, title)
-    }, [updateTitle, isLogin])
+    }, [updateTitle, isCloudConnected])
     // 通过id获取数据
     useEffect(() => {
         initTitle(id as string)
@@ -88,7 +92,7 @@ const TiptapEditor = ({doc, provider}: {
         try {
             updateTitle(newTitle)
             updateTitle_db(id, newTitle)
-            if(isLogin) {
+            if(isCloudConnected) {
                 fetch('/api/title', {
                     method: "POST",
                     headers: {

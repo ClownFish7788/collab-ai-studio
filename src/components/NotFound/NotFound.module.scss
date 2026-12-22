@@ -78,6 +78,7 @@
   margin: 0;
   font-size: 13px;
   line-height: 1.7;
+  overflow-wrap: anywhere;
   color: color-mix(in srgb, var(--text-color) 75%, var(--card-bg));
 }
 

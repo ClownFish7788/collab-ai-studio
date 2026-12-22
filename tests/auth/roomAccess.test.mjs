@@ -148,3 +148,49 @@ test('resolveRoomAccessOutcome separates 5xx/malformed/network failures as retry
     { kind: 'service_error', retryable: true, showLoginAction: false },
   )
 })
+
+test('resolveRoomAccessOutcome triggers claim_local only for authenticated 404 with hasLocalDoc=true', () => {
+  assert.deepEqual(
+    resolveRoomAccessOutcome({
+      authenticated: true,
+      localDoc: false,
+      hasLocalDoc: true,
+      status: 404,
+      result: { success: false },
+    }),
+    { kind: 'claim_local' },
+  )
+
+  assert.deepEqual(
+    resolveRoomAccessOutcome({
+      authenticated: true,
+      localDoc: false,
+      hasLocalDoc: false,
+      status: 404,
+      result: { success: false },
+    }),
+    { kind: 'not_found', showLoginAction: false },
+  )
+
+  assert.deepEqual(
+    resolveRoomAccessOutcome({
+      authenticated: true,
+      localDoc: false,
+      hasLocalDoc: true,
+      status: 403,
+      result: { success: false },
+    }),
+    { kind: 'not_found', showLoginAction: false },
+  )
+
+  assert.deepEqual(
+    resolveRoomAccessOutcome({
+      authenticated: true,
+      localDoc: false,
+      hasLocalDoc: true,
+      status: 500,
+      result: { success: false },
+    }),
+    { kind: 'service_error', retryable: true, showLoginAction: false },
+  )
+})

@@ -1,6 +1,6 @@
 import type { Role } from '@/app/store/useEditorStore'
 
-export type RoomAccessFailureKind = 'not_found' | 'service_error'
+export type RoomAccessFailureKind = 'not_found' | 'service_error' | 'claim_error'
 
 export type RoomAccessScope = {
   roomId: string
@@ -21,6 +21,7 @@ export type RoomValidationResult = {
 
 export type RoomAccessOutcome =
   | { kind: 'ok'; role: Role }
+  | { kind: 'claim_local' }
   | { kind: 'not_found'; showLoginAction: boolean }
   | { kind: 'service_error'; retryable: true; showLoginAction: false }
 
@@ -35,6 +36,7 @@ export const getConfirmedRoomRole = (status: number, result: RoomValidationResul
 export const resolveRoomAccessOutcome = (params: {
   authenticated: boolean
   localDoc: boolean
+  hasLocalDoc?: boolean
   status?: number
   result?: RoomValidationResult | null
   networkError?: boolean
@@ -48,6 +50,10 @@ export const resolveRoomAccessOutcome = (params: {
 
   if (params.networkError || typeof params.status !== 'number') {
     return { kind: 'service_error', retryable: true, showLoginAction: false }
+  }
+
+  if (params.status === 404 && params.hasLocalDoc === true) {
+    return { kind: 'claim_local' }
   }
 
   const confirmed = getConfirmedRoomRole(

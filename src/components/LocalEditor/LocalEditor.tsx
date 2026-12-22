@@ -14,7 +14,7 @@ import { checkAndClearStorageLRU, updateDocumentAccessTime } from '@/utils/stora
 import { useUserStore } from '@/app/store/useUserStore'
 import { toast } from '@/components/Toast'
 
-export const LocalEditor = () => {
+export const LocalEditor = ({ localOnly = false }: { localOnly?: boolean }) => {
     const [isModalOpen, setIsModalOpen] = useState(false)
     const [isRoleModalOpen, setIsRoleModalOpen] = useState(false)
     const [hasTldrawInitialized, setHasTldrawInitialized] = useState(false)
@@ -40,21 +40,28 @@ export const LocalEditor = () => {
         updateDocumentAccessTime(params.workId)
         checkAndClearStorageLRU(params.workId)
     }, [params.workId])
-    // 检查是否登录
+    // 检查是否登录且未强制降级为纯本地模式
     const isLogin = useUserStore(state => state.isLogin)
+    const useCloud = isLogin && !localOnly
+    const handleOpenInvite = () => {
+        if (!isLogin) {
+            toast.show('登录后可邀请好友加入房间')
+            return false
+        }
+        if (localOnly) {
+            toast.show('当前为本地离线模式，同步上云后可邀请好友')
+            return false
+        }
+        setIsModalOpen(true)
+        return true
+    }
     return (
             <div className={styles.wrapper}>
                 <div className={styles.status}>
                     <div className={styles.statusLeft}>
                         <AddButton
                             msg="邀请好友"
-                            handleClick={() => {
-                                if (!isLogin) {
-                                    toast.show('登录后可邀请好友加入房间')
-                                    return
-                                }
-                                setIsModalOpen(true)
-                            }}
+                            handleClick={handleOpenInvite}
                         />
                     </div>
                     <div className={styles.statusCenter}>
@@ -66,7 +73,7 @@ export const LocalEditor = () => {
                         </div>
                     </div>
                     <div className={styles.statusRight}>
-                        {isLogin && <NetworkStatus />}
+                        {useCloud && <NetworkStatus />}
                     </div>
                     <InviteModal workId={params.workId} isOpen={isModalOpen} closeFn={() => setIsModalOpen(false)} />
                     <RoleModal 
@@ -74,23 +81,20 @@ export const LocalEditor = () => {
                         closeFn={() => setIsRoleModalOpen(false)}
                         role={role}
                         onInviteClick={() => {
-                            if (!isLogin) {
-                                toast.show('登录后可邀请好友加入房间')
-                                return
+                            if (handleOpenInvite()) {
+                                setIsRoleModalOpen(false)
                             }
-                            setIsRoleModalOpen(false)
-                            setIsModalOpen(true)
                         }}
                     />
                 </div>
                 <div className={classNames(styles.container)}>
                     <div className={classNames(styles.tiptap, styles.editor, mode !== 'edgeless' && styles.active)}>
-                        <Editor />
+                        <Editor localOnly={localOnly} />
                     </div>
                     {
                         hasTldrawInitialized &&
                         <div className={classNames(styles.tldraw, styles.editor, mode === 'edgeless' && styles.active)}>
-                            <DrawEditor />
+                            <DrawEditor localOnly={localOnly} />
                         </div>
                     }
                 </div>

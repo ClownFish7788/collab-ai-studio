@@ -9,10 +9,11 @@ import { useUserStore } from "@/app/store/useUserStore"
 import { OnlineTiptapEditor } from "./OnlineTiptapEditor"
 import { EditorLoading } from "./EditorLoading"
 
-const Editor = () => {
+const Editor = ({ localOnly = false }: { localOnly?: boolean }) => {
   const id = useEditorStore(state => state.id)
   const [loadedId, setLoadedId] = useState<string | null>(null)
   const isLogin = useUserStore(state => state.isLogin)
+  const useCloud = isLogin && !localOnly
   const doc = useMemo<Y.Doc | null>(
     () => id.trim() ? new Y.Doc() : null,
     [id]
@@ -55,7 +56,7 @@ const Editor = () => {
     )
   }
 
-  if (isLogin) {
+  if (useCloud) {
     return <OnlineTiptapEditor key={id} doc={doc} isLocalloaded={isLocalloaded} />
   }
 
